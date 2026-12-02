@@ -1,0 +1,14 @@
+name: Self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run adopt-cos self-test
+        run: bash ./adopt-cos.sh --self-test
