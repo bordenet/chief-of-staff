@@ -17,8 +17,9 @@ protocol. Consumer projects embed stamped copies via `adopt-cos.sh`.
 ## Quality gates (this repo)
 
 1. `./adopt-cos.sh --self-test`
-2. Keep `AGENTS.md` and docs under 250 lines each; split rather than bloat.
-3. Templates stay public-safe (no private repo references).
+2. `python3 -m unittest discover -s tests`
+3. Keep `AGENTS.md` and docs under 250 lines each.
+4. Keep private repository references out of templates.
 
 ## Layout
 
@@ -26,7 +27,7 @@ protocol. Consumer projects embed stamped copies via `adopt-cos.sh`.
 | --- | --- |
 | `adopt-cos.sh` | Installer |
 | `templates/docs/cos/` | Files embedded into consumers |
-| `templates/harness/` | Optional `.claude` / `.agents` skill copies |
 | `docs/USAGE.md` | Human + agent usage |
 | `docs/HOW-IT-WORKS.md` | Safety model and markers |
+| `docs/PACKETS.md` | Packet and acceptance record formats |
 | `VERSION` | Stamp version written into consumers |

@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.2.0
+
+- Added a read-only drift check, marker validation, and backups when managed files change.
+- Fixed skill discovery layout and made both optional copies use the same template.
+- Added sealed packets, a Git-backed reservation, and commit-bound acceptance records.
+- Added explicit project binding, blocked and recovery steps, and operator merge approval.
+- Kept the old shorthand path as a pointer when upgrading existing installations.
+
+## 0.1.0
+
+- First portable Chief of Staff installer and project queue template.

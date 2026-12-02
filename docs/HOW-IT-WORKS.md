@@ -1,56 +1,44 @@
-# How Chief of Staff Works
+# How Chief of Staff works
 
-> **TL;DR:** `adopt-cos.sh` only writes Markdown. Your AI coding assistant
-> reads those files and coordinates work. The script does not dispatch agents,
-> open PRs, or touch credentials.
+`adopt-cos.sh` installs local files. It performs no network requests.
+Your coding assistant reads those files to coordinate work using the
+tools, permissions, and sessions available to it.
 
-## Two separate things
+| Installed file | Purpose |
+| --- | --- |
+| `docs/cos/SKILL.md` | How to invoke Chief of Staff and confirm the project |
+| `docs/cos/operating.md` | Workflow and space for the project's queue |
+| `docs/cos/packet.py` | Local Git reservation and acceptance verification |
+| Optional `.claude/skills/…` and `.agents/skills/…` | Copies of the same skill for discovery |
+| Existing `docs/cos/shorthand.md` | A pointer that preserves links from older installations |
 
-1. **The installer** (`adopt-cos.sh`) — Copies stamped templates into a
-   project. Auditable. No network calls. No side effects beyond the files it
-   names.
-2. **Your AI coding assistant** — Reads `docs/cos/` when you type `CoS:` and
-   runs the orchestration protocol (reconcile, dispatch, QA, closeout).
+Managed files carry the release version. In `operating.md`, the installer
+refreshes the `COS:portable` block and preserves the `COS:project` block.
+The project block holds the queue and any local project rules.
 
-```text
-adopt-cos.sh          docs/cos/*.md           Your AI assistant
-Creates text files -> Instructions for AI -> Coordinates workers
-Safe, auditable       Plain text              Real session actions
-```
+## What a review checks
 
-## Markers
+The coordinator seals a packet with the agreed scope and the checks the
+reviewer should run. The reviewer uses a separate session, checks the
+specific commit, and cites the results. The coordinator compares the
+acceptance record with the sealed packet and verifies the candidate's
+Git history and changed paths. See the [packet guide](PACKETS.md).
 
-Portable regions are owned by this repository:
+The tool validates the record and Git objects locally. Session identity
+and the authenticity of cited evidence come from the coding tool's
+dispatch records, the operator's handoff, or the project's CI. The kit
+leaves merge approval with the operator. A project that wants a required
+merge check must configure its own branch protection and source of
+trusted evidence.
 
-```markdown
-<!-- COS:portable:start -->
-… refreshed on upgrade …
-<!-- COS:portable:end -->
-```
+The Git reservation coordinates linked worktrees and other sessions using
+the same Git repository. For separate clones, use a single coordinating
+checkout or a project-managed external reservation.
 
-Project regions are owned by the consumer:
+## How the related tools fit
 
-```markdown
-<!-- COS:project:start -->
-… preserved on upgrade …
-<!-- COS:project:end -->
-```
-
-Every installed file also gets a stamp:
-
-```markdown
-<!-- COS:stamp version=0.1.0 source=bordenet/chief-of-staff -->
-```
-
-## Why embed copies
-
-Agents load project-local files. A central clone at `~/.chief-of-staff` is the
-authoring and upgrade source; the embedded `docs/cos/` copy is what a session
-on that repo actually reads. That is the same split
-[golden-agents](https://github.com/bordenet/golden-agents) uses between
-`~/.golden-agents` and per-project modules.
-
-## Public-safe by construction
-
-Templates never name private repositories. Consumer projects that are public
-must keep private engagement names out of their `COS:project` sections too.
+Golden Agents keeps project instructions in manageable files. Chief of
+Staff adapts its pattern of installing an upstream template and preserving
+local sections. Spindle reviews coding sessions later and proposes memory
+or skill changes. Its own repository uses Chief of Staff to manage milestone
+work. The tools can be used independently.

@@ -1,117 +1,71 @@
 # Chief of Staff
 
-**Portable orchestration protocol for AI coding agents.** One intake door
-(`CoS:`), a frontier orchestrator, lesser-model workers, and independent QA —
-installed into any project the same way
-[golden-agents](https://github.com/bordenet/golden-agents) installs guidance
-files.
+Chief of Staff gives your AI coding assistant a routine for coordinating
+a project. It records what you asked for, who is working on it, and what
+needs to be checked before you approve the change.
 
-[![Self-test](https://github.com/bordenet/chief-of-staff/actions/workflows/self-test.yml/badge.svg)](https://github.com/bordenet/chief-of-staff/actions/workflows/self-test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+Imagine you ask your assistant to make a setup guide easier to follow.
+One session revises the guide. A second session tries the steps from a
+clean checkout and reports where it succeeded or got stuck. The project
+keeps a short record so you can pick up the work later.
 
----
+This kit installs instructions and a small command-line tool in a Git
+project. Each piece of work gets a short brief called a packet. It lists
+the agreed change and how the reviewer will check it.
 
-## The Problem
+Your coding assistant needs access to separate sessions for
+independent review. You can also arrange those sessions yourself.
+You decide when a change is merged.
 
-Every multi-agent project invents its own coordinator rules. Copies drift.
-Private engagement playbooks leak into public trees. Implementer and QA end up
-in the same chat. The operator re-explains the intake door on every harness.
+## Try it in a project
 
-## The Fix
+If you already work with an AI coding assistant, open your project and ask it:
 
-This repository is the **source of truth** for a public-safe Chief-of-Staff
-kit. Projects embed a stamped copy under `docs/cos/`. Refreshing the kit is an
-installer command, not a manual paste.
+> Please set up Chief of Staff in this project. Use the installer from
+> https://github.com/bordenet/chief-of-staff. Preview the changes and show
+> me which files it would add or update.
 
-```text
-CoS: <project> <directive>
-```
-
----
-
-## Quick Start
+If you prefer the terminal, open it in the project you want to set up.
+You need Git and Bash for installation. The packet tool also needs
+Python 3.9 or newer.
 
 ```bash
 git clone https://github.com/bordenet/chief-of-staff.git ~/.chief-of-staff
+~/.chief-of-staff/adopt-cos.sh --adopt --path . --harness --dry-run
+~/.chief-of-staff/adopt-cos.sh --adopt --path . --harness
 ```
 
-Then tell your AI assistant:
-
-> Read `~/.chief-of-staff/AGENTS.md` and run
-> `adopt-cos.sh --adopt --path <this-project> --harness`
-
-Or run the installer yourself:
-
-```bash
-~/.chief-of-staff/adopt-cos.sh --adopt --path ~/my-project --harness
-```
-
-**[→ Full Usage Guide](docs/USAGE.md)** | **[→ How It Works](docs/HOW-IT-WORKS.md)**
-
----
-
-## What Gets Created
+Tell your assistant what you want to accomplish:
 
 ```text
-my-project/
-├── docs/cos/
-│   ├── SKILL.md       # CoS: intake skill (portable)
-│   ├── shorthand.md   # Invocation, roles, public/private boundary
-│   └── operating.md   # Portable rules + project queue section
-├── .claude/skills/chief-of-staff/SKILL.md   # with --harness
-└── .agents/skills/chief-of-staff/SKILL.md   # with --harness
+CoS: -- Make the setup guide easier for a first-time contributor to follow.
 ```
 
-Stamped files carry:
+If your assistant misses the cue, ask it to read `docs/cos/SKILL.md` and
+`docs/cos/operating.md` directly. The operating guide has a queue where
+your team can see what is ready, in progress, or waiting for a decision.
 
-```markdown
-<!-- COS:stamp version=0.1.0 source=bordenet/chief-of-staff -->
-```
+## Keep your copy current
 
-`operating.md` keeps two regions:
-
-| Marker | Owner | On `--upgrade --apply` |
-| --- | --- | --- |
-| `<!-- COS:portable:… -->` | this repo | Replaced |
-| `<!-- COS:project:… -->` | the consumer project | Preserved |
-
----
-
-## Upgrade (drift fix)
+Run these commands from your project after updating the installer checkout.
+The first compares your installed files to the installer you have. The
+second previews the upgrade. The third applies it.
 
 ```bash
-~/.chief-of-staff/adopt-cos.sh --upgrade --path ~/my-project
-~/.chief-of-staff/adopt-cos.sh --upgrade --path ~/my-project --apply --harness
+~/.chief-of-staff/adopt-cos.sh --check --path .
+~/.chief-of-staff/adopt-cos.sh --upgrade --path .
+~/.chief-of-staff/adopt-cos.sh --upgrade --path . --apply
 ```
 
-`--upgrade` is dry-run until you pass `--apply`. Project queue text inside the
-`COS:project` markers survives the refresh.
+The installer preserves the marked queue in `docs/cos/operating.md`.
+It stops if it can no longer tell where the queue starts and ends.
+[Installation and troubleshooting](docs/USAGE.md)
 
----
+## Read more
 
-## Self-test
+- See what gets installed and how review works. [How it works](docs/HOW-IT-WORKS.md)
+- Define a piece of work and record the review. [Packet guide](docs/PACKETS.md)
+- Maintain the guidance your assistant reads when it opens a project. Chief of Staff borrows its install-and-refresh pattern from [Golden Agents](https://github.com/bordenet/golden-agents).
+- Review past coding sessions for recurring issues and get proposed improvements to memories or skills. [Spindle](https://github.com/bordenet/spindle) also uses Chief of Staff in its own repository.
 
-```bash
-./adopt-cos.sh --self-test
-```
-
----
-
-## Public / private boundary
-
-This kit is public. **Never reference a private repository from a public
-tree.** Project-local placement that names a private codebase belongs only
-inside that private repository — not in these templates.
-
----
-
-## Related
-
-| Project | Role |
-| --- | --- |
-| [golden-agents](https://github.com/bordenet/golden-agents) | Self-maintaining `AGENTS.md` / module guidance |
-| [spindle](https://github.com/bordenet/spindle) | Offline dreaming over coding-agent sessions |
-
-Chief of Staff coordinates the *work*. Spindle proposes what memories and
-skills should learn from failed work. Golden Agents keeps instruction files
-small enough to follow.
+[MIT license](LICENSE)

@@ -2,3 +2,7 @@
 *.backup
 *.original
 /tmp/
+*.backup.*
+*.original.*
+__pycache__/
+.cos-install.lock/
