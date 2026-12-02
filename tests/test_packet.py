@@ -62,7 +62,7 @@ class PacketTest(unittest.TestCase):
             text=True,
         )
 
-    def verify_record(self, *options, reviewer="review-session"):
+    def verify_record(self, *options, reviewer="review-session", cwd=None):
         self.evidence_path.write_text(json.dumps(self.evidence), encoding="utf-8")
         return self.run_tool(
             "verify",
@@ -73,6 +73,7 @@ class PacketTest(unittest.TestCase):
             "--reviewer",
             reviewer,
             *options,
+            cwd=cwd,
         )
 
     def assert_rejected(self, result, message):
@@ -85,6 +86,24 @@ class PacketTest(unittest.TestCase):
         self.commit_file("docs/examples-old/demo.md", "Outside the allowed directory")
         self.evidence["commit"] = self.git("rev-parse", "HEAD")
         self.assert_rejected(self.verify_record(), "path outside")
+
+    def test_verify_checks_paths_outside_the_current_subdirectory(self):
+        self.git("config", "diff.relative", "true")
+        subdirectory = self.repo / "docs"
+        valid = self.verify_record(cwd=subdirectory)
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+        self.commit_file("outside.md", "Outside the allowed paths")
+        self.evidence["commit"] = self.git("rev-parse", "HEAD")
+        result = self.verify_record(cwd=subdirectory)
+        self.assert_rejected(result, "path outside the sealed packet: outside.md")
+
+    def test_verify_checks_submodule_paths_when_git_ignores_them(self):
+        self.git("config", "diff.ignoreSubmodules", "all")
+        head = self.git("rev-parse", "HEAD")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{head},vendor/library")
+        self.git("commit", "-qm", "Add an out-of-scope submodule reference")
+        self.evidence["commit"] = self.git("rev-parse", "HEAD")
+        self.assert_rejected(self.verify_record(), "path outside the sealed packet: vendor/library")
 
     def test_verify_rejects_stale_head_and_unsealed_packet(self):
         self.commit_file("guide.md", "Another edit")

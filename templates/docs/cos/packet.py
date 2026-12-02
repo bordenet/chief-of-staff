@@ -183,6 +183,8 @@ def verify(args):
         "--no-ext-diff",
         "--name-only",
         "--no-renames",
+        "--no-relative",
+        "--ignore-submodules=none",
         "-z",
         base,
         head,

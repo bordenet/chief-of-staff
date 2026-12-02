@@ -97,6 +97,32 @@ ln -s "$tmp/other" "$tmp/redirected/docs"
 refuses --adopt --path "$tmp/redirected"
 [[ ! -e "$tmp/other/cos" ]] || fail "installer followed a directory symlink"
 
+failure_target="$tmp/failed install"
+mkdir "$failure_target" "$tmp/bin"
+cat >"$tmp/bin/mktemp" <<'MOCK'
+#!/usr/bin/env bash
+case "$1" in
+  */.agents/skills/chief-of-staff/SKILL.md.tmp.*) exit 1 ;;
+esac
+exec "$COS_TEST_MKTEMP" "$@"
+MOCK
+chmod +x "$tmp/bin/mktemp"
+COS_TEST_MKTEMP="$(command -v mktemp)" PATH="$tmp/bin:$PATH" \
+  refuses --adopt --path "$failure_target" --harness
+[[ -z "$(find "$failure_target" -type f -print)" ]] || fail "failed staging left installed files"
+[[ ! -d "$failure_target/.cos-install.lock" ]] || fail "failed staging left the lock"
+
+"$installer" --adopt --path "$failure_target" --harness
+for file in docs/cos/SKILL.md .agents/skills/chief-of-staff/SKILL.md; do
+  printf '\nLocal edit that needs a backup on upgrade.\n' >>"$failure_target/$file"
+done
+cp "$failure_target/docs/cos/SKILL.md" "$tmp/pre-upgrade"
+COS_TEST_MKTEMP="$(command -v mktemp)" PATH="$tmp/bin:$PATH" \
+  refuses --upgrade --path "$failure_target" --apply
+cmp "$tmp/pre-upgrade" "$failure_target/docs/cos/SKILL.md"
+[[ -z "$(find "$failure_target" -name '*.backup.*' -print)" ]] ||
+  fail "failed staging left backups"
+
 mkdir "$target/.cos-install.lock"
 refuses --adopt --path "$target"
 [[ -d "$target/.cos-install.lock" ]] || fail "installer removed a concurrent lock"

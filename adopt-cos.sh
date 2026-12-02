@@ -122,15 +122,17 @@ installed_version() {
 
 paths=()
 contents=()
+original_checksums=()
 drift=false
 plan_file() {
-  local relative="$1" content="$2" dest="$target/$1" installed=missing
+  local relative="$1" content="$2" dest="$target/$1" installed=missing original=
   check_path "$relative"
   if [[ -f "$dest" ]]; then
     if cmp -s "$dest" <(printf '%s\n' "$content"); then
       printf 'current  %s (%s)\n' "$relative" "$VERSION"
       return
     fi
+    if ! $dry_run; then original="$(cksum <"$dest")"; fi
     installed="$(installed_version "$dest")"
     if [[ -z "$installed" ]]; then
       printf 'drift    %s (unstamped, expected %s)\n' "$relative" "$VERSION"
@@ -147,32 +149,58 @@ plan_file() {
   drift=true
   paths+=("$relative")
   contents+=("$content")
+  original_checksums+=("$original")
 }
 
-atomic_write() {
-  local dest="$1" content="$2" backup
+prepare_file() {
+  local index="$1" dest="$target/${paths[$1]}" suffix=backup
+  check_path "${paths[$index]}"
   mkdir -p "$(dirname "$dest")"
-  staged="$(mktemp "$dest.tmp.XXXXXXXX")"
-  if [[ -f "$dest" ]]; then
-    backup="$dest.backup"
+  staged[index]="$(mktemp "$dest.tmp.XXXXXXXX")"
+  if [[ -n "${original_checksums[$index]}" ]]; then
+    [[ -f "$dest" ]] || die "$dest disappeared during the install"
     if [[ "$mode" == adopt ]]; then
-      backup="$dest.original"
+      suffix=original
     fi
-    backup="$(mktemp "$backup.XXXXXXXX")"
-    cp -p "$dest" "$backup"
-    cp -p "$dest" "$staged"
-    printf 'saved   %s\n' "$backup"
+    backups[index]="$(mktemp "$dest.$suffix.XXXXXXXX")"
+    cp -p "$dest" "${backups[$index]}"
+    [[ "$(cksum <"${backups[$index]}")" == "${original_checksums[$index]}" ]] ||
+      die "$dest changed during the install; review the file and rerun"
+    cp -p "${backups[$index]}" "${staged[$index]}"
   fi
-  printf '%s\n' "$content" >"$staged"
-  mv -f "$staged" "$dest"
-  staged=
-  printf 'wrote   %s\n' "$dest"
+  printf '%s\n' "${contents[$index]}" >"${staged[$index]}"
+}
+
+verify_destination() {
+  local index="$1" relative="${paths[$1]}" dest="$target/${paths[$1]}" latest_project
+  check_path "$relative"
+  if [[ -n "${backups[$index]:-}" ]]; then
+    cmp -s "$dest" "${backups[$index]}" ||
+      die "$relative changed during the install; review the file and rerun"
+  elif [[ -e "$dest" ]]; then
+    die "$relative appeared during the install; review the file and rerun"
+  fi
+  if [[ "$relative" == "$operating" && -f "$dest" ]]; then
+    latest_project="$(extract_section "$dest" project)" &&
+      [[ "$latest_project" == "$project" ]] ||
+      die "$operating changed during the install; review the queue and rerun"
+  fi
 }
 
 lock=
-staged=
+staged=()
+backups=()
+publishing=false
 cleanup() {
-  if [[ -n "$staged" ]]; then rm -f "$staged"; fi
+  local index
+  for index in "${!staged[@]}"; do
+    if [[ -n "${staged[$index]}" ]]; then rm -f "${staged[$index]}"; fi
+  done
+  if ! $publishing; then
+    for index in "${!backups[@]}"; do
+      if [[ -n "${backups[$index]}" ]]; then rm -f "${backups[$index]}"; fi
+    done
+  fi
   if [[ -n "$lock" ]]; then rmdir "$lock"; fi
 }
 
@@ -240,12 +268,20 @@ elif $dry_run; then
   printf 'Preview only. No files written.\n'
 elif $drift; then
   for index in "${!paths[@]}"; do
-    check_path "${paths[$index]}"
-    if [[ "${paths[$index]}" == "$operating" && -f "$target/$operating" ]]; then
-      latest_project="$(extract_section "$target/$operating" project)" &&
-        [[ "$latest_project" == "$project" ]] ||
-        die "$operating changed during the upgrade; review the queue and rerun"
+    prepare_file "$index"
+  done
+  for index in "${!paths[@]}"; do
+    verify_destination "$index"
+  done
+  publishing=true
+  for index in "${!paths[@]}"; do
+    verify_destination "$index"
+    if [[ -n "${backups[$index]:-}" ]]; then
+      printf 'saved   %s\n' "${backups[$index]}"
     fi
-    atomic_write "$target/${paths[$index]}" "${contents[$index]}"
+    dest="$target/${paths[$index]}"
+    mv -f "${staged[$index]}" "$dest"
+    unset 'staged[index]'
+    printf 'wrote   %s\n' "$dest"
   done
 fi

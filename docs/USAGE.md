@@ -39,8 +39,9 @@ It checks managed file contents as well as the version stamp. Use
 checks write nothing. Upgrades refresh existing skill copies automatically.
 
 The installer saves uniquely named backups of replaced files beside their
-originals. Review your working tree before committing and keep those copies
-local. An interrupted upgrade can be rerun. If an interrupted installer
+originals. It prepares all new contents before replacing any managed file.
+Review your working tree before committing and keep those copies local.
+An interrupted upgrade can be rerun. If an interrupted installer
 leaves `.cos-install.lock`, remove the empty directory only after confirming
 the installer has stopped. Run upgrades when the queue editor is idle.
 

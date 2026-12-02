@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Prepare the full installation before replacing any managed file.
+- Check all changed paths even when Git is configured to show relative paths or ignore submodules.
+- Run CI with a Python version available on current GitHub-hosted runners.
+
 ## 0.2.0
 
 - Added a read-only drift check, marker validation, and backups when managed files change.

@@ -11,14 +11,15 @@ permissions:
 jobs:
   self-test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.9"
+          python-version: "3.12"
       - name: Check installer
         run: PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash ./adopt-cos.sh --self-test
       - name: Check packet workflow
