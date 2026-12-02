@@ -23,6 +23,14 @@ Use `CoS: -- <directive>` for the current repo. When you have more than one
 checkout open, use `CoS: <confirmed project name> -- <directive>`. The
 assistant should ask for a directory or project name if the target is unclear.
 
+## Session budget in status reports
+
+Every CoS status report includes `Session: CONTINUE` or
+`Session: FRESH REQUIRED`. On `FRESH REQUIRED`, the coordinator stops the
+next packet and prints a pasteable resume prompt such as
+`CoS: <project> Resume from origin/<default> @ <sha>. <done milestones>. Next packet: <name>. …`
+so you can start a fresh session without deciding whether one is needed.
+
 ## Update a consumer
 
 Update your installer checkout first, then run:

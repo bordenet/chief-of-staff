@@ -19,3 +19,8 @@ ask which project to use before acting.
 Read `docs/cos/operating.md` in the confirmed project and follow its
 workflow. As the first status update, say which project and packet you
 bound, or what you need to resolve them.
+
+Every status report MUST include `Session: CONTINUE` or
+`Session: FRESH REQUIRED`. When `FRESH REQUIRED`, stop starting the next
+packet in-thread and print the pasteable resume prompt from the Session
+budget gate in `operating.md`.

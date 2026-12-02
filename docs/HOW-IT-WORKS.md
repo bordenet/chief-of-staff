@@ -35,6 +35,17 @@ The Git reservation coordinates linked worktrees and other sessions using
 the same Git repository. For separate clones, use a single coordinating
 checkout or a project-managed external reservation.
 
+## Session budget
+
+The portable operating note requires every coordinator status report to
+include `Session: CONTINUE` or `Session: FRESH REQUIRED`. Fresh is
+required after a successive-packet closeout, after the thread already
+carried implement + review + publish, after push/merge approvals were
+consumed, or when context is too crowded for a safe next packet. On
+`FRESH REQUIRED`, the coordinator stops starting the next packet and
+prints a pasteable resume prompt. Prefer `CONTINUE` only for short
+reconcile, status, or single-packet closeout with headroom.
+
 ## How the related tools fit
 
 Golden Agents keeps project instructions in manageable files. Chief of

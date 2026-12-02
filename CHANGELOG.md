@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- Require a standing session-budget gate on every CoS status report:
+  `Session: CONTINUE` or `Session: FRESH REQUIRED`.
+- On `FRESH REQUIRED`, stop starting the next packet and print a pasteable
+  resume prompt so operators need not ask whether a fresh session is due.
+
 ## 0.2.1
 
 - Prepare the full installation before replacing any managed file.
