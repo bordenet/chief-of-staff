@@ -170,6 +170,7 @@ class InstalledRolloverTest(unittest.TestCase):
             "before starting a new packet",
             "for a status report with unchanged observations, reuse the last decision",
             "routine provider waiting",
+            "approval for the pending action or scope has already been consumed",
             "fresh history",
             "one launch correlation",
             "include the correlation in the native request",
@@ -180,6 +181,23 @@ class InstalledRolloverTest(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
+        launch = text.split("3. **launch once.**", 1)[1].split("4. **verify and transfer.**", 1)[0]
+        self.assertIn("one open rollover intent per project and outgoing coordinator", launch)
+        self.assertIn("freeze the checkpoint and correlation inside the intent", launch)
+        self.assertIn("on resume, reconcile the existing intent before considering a newer checkpoint", launch)
+        transfer = text.split("4. **verify and transfer.**", 1)[1].split("5. **use a bounded fallback.**", 1)[0]
+        stages = (
+            "the successor stays strictly read-only",
+            "packet.py transfer claim_id",
+            "the successor independently queries",
+            "its own verified session id",
+        )
+        for stage in stages:
+            self.assertIn(stage, transfer)
+        offsets = [transfer.index(stage) for stage in stages]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertIn("project-managed reservations require equivalent independent readback", transfer)
+        self.assertIn("on stale, failed, or ambiguous transfer, both sessions stay fenced", transfer)
         for harness in (".agents", ".claude"):
             skill = self.root / harness / "skills/chief-of-staff/SKILL.md"
             with self.subTest(harness=harness):

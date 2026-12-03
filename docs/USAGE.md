@@ -35,10 +35,10 @@ specific decision or access when it needs your authority.
 Every CoS status report includes `Session: CONTINUE` or
 `Session: FRESH REQUIRED`. On `FRESH REQUIRED`, the coordinator saves a
 short handoff, pauses new actions, and uses authorized native session
-creation when available. The new coordinator verifies the exact
-checkpoint before it takes ownership. If native creation is unavailable
-or unapproved, the outgoing coordinator gives you the saved handoff
-location and a prompt for a fresh session.
+creation when available. The new coordinator verifies the exact checkpoint
+and confirms its ownership before it resumes work. If native creation is
+unavailable or unapproved, the outgoing coordinator gives you the saved
+handoff location and a prompt for a fresh session.
 
 The installed `docs/cos/operating.md` lists the observations accepted by
 `packet.py session-budget`. The command reports a decision and reason.

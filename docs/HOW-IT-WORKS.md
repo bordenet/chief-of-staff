@@ -62,9 +62,11 @@ On `FRESH REQUIRED`, the outgoing coordinator records the checkpoint and
 pauses new effects. It uses the coding tool's authorized native interface
 to start one clean session. When a Git reservation is active,
 `packet.py transfer` atomically hands the same packet to the verified
-successor after its readback. An unresolved launch stays fenced while the
-coordinator checks the provider. If native creation is unavailable or
-unapproved, the coordinator provides a resume prompt for the operator.
+successor after checkpoint readback. The successor remains read-only
+until it independently confirms the new claim names it as owner. An
+unresolved launch stays fenced while the coordinator checks the provider.
+If native creation is unavailable or unapproved, the coordinator provides
+a resume prompt for the operator.
 
 ## How the related tools fit
 

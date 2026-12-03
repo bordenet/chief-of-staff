@@ -110,14 +110,16 @@ these six fields:
 | `stalled_reconstruction_cycles` | The number of consecutive documented reconstruction cycles that produced no new evidence. |
 | `successive_packet_would_start` | `true` when a packet just closed and its successor would start. |
 | `carried_implement_review_publish` | `true` when this session carried implementation, review, and publication for the closed packet. |
-| `approvals_consumed` | `true` once this session has consumed push or merge approvals. |
+| `approvals_consumed` | `true` when a push or merge approval for the pending action or scope has already been consumed. |
 
 For each reconstruction cycle, compare the checkpoint, queue or claim, and
 pending evidence before and after reconstructing prior state. Record the two
 observations and count the cycle only when the second adds no evidence or
 actionable next step. Reset the count when new evidence advances the work.
 Routine provider waiting does not count. Track the expected result and its
-deadline, then reconcile the actual result or blocker.
+deadline, then reconcile the actual result or blocker. A readback for an
+already-issued effect requires no new approval. Context pressure can trigger
+rollover mid-packet even while waiting for that readback.
 
 The command returns a decision and reason. A pressure signal, context at or
 above 85%, two stalled reconstruction cycles, or any of the three packet and
@@ -147,29 +149,37 @@ below. Record that decision even if the later context percentage drops.
    effects and evidence, pending authority decisions, and the next action.
    Send only the minimum safe context. Keep credentials and private records
    outside the launch prompt. Push, merge, and scope approvals do not transfer.
-3. **Launch once.** Verify that native creation is available and authorized,
-   then verify the provider, placement, access, and linked worktree match
-   the project and checkpoint. Atomically create a durable launch intent
-   keyed to the outgoing coordinator and checkpoint, with one launch correlation
-   recorded before the request. Only the creator of that intent submits the
-   native request. Create one session with fresh history and a short prompt.
-   Include the correlation in the native request or its prompt, and give
-   the session the ferry location. Record the provider response on the intent.
-   If an intent already exists, read it back and keep the same correlation.
-   If creation is unresolved, reconcile that correlation through
-   the provider. Keep both sessions fenced against duplicate effects and
-   hold any second launch or manual fallback until that result is known.
+3. **Launch once.** Allow one open rollover intent per project and outgoing
+   coordinator. On resume, reconcile the existing intent before considering
+   a newer checkpoint. If no intent exists, verify that native creation is
+   available and authorized. Verify that the provider, placement, access,
+   and linked worktree match the project and checkpoint. Atomically reserve
+   the intent with one launch correlation before submitting the request.
+   Freeze the checkpoint and correlation inside the intent. Only its
+   creator submits the native request. Create one session with fresh history
+   and a short prompt. Include the correlation in the native request or its
+   prompt, and give the session the ferry location and the read-only
+   instruction below. Record the provider response on the intent. If
+   creation is unresolved, reconcile that correlation through the provider.
+   Keep both sessions fenced against duplicate effects and hold any second
+   launch or manual fallback until that result is known.
 4. **Verify and transfer.** Read back the new provider session ID and
-   placement. Require the successor to confirm the exact checkpoint, the
-   current claim if any, and the outstanding effect fences before it acts.
-   For the kit's Git reservation, the fenced outgoing coordinator runs
+   placement. The successor stays strictly read-only for project work
+   while it confirms the exact checkpoint, current claim if any, and
+   outstanding effect fences. For the kit's Git reservation, the fenced
+   outgoing coordinator runs
    `python3 docs/cos/packet.py transfer CLAIM_ID --owner OUTGOING_SESSION --successor SUCCESSOR_SESSION`
-   after that readback. The atomic update returns a new claim ID for the
-   same sealed packet. Keep the existing claim until transfer. Reconcile
-   a project-managed reservation through its ownership protocol. Between
-   packets, record the verified successor as the queue coordinator before
-   it starts work. Confirm the updated ownership, record the receipt, and
-   then retire the outgoing coordinator.
+   after that readback and records the new claim ID returned by the atomic
+   update. Keep the original claim live until transfer. The successor
+   independently queries `packet.py status` and stays read-only until the
+   active claim matches the new claim ID and names its own verified session ID
+   as owner. Project-managed reservations require equivalent independent
+   readback of the updated reservation and owner. Between packets, confirm
+   the successor through the same readback of the queue coordinator record.
+   Only then may the successor resume approved work and the outgoing
+   coordinator retire. On stale, failed, or ambiguous transfer, both
+   sessions stay fenced. Reconcile the exact current claim or ownership
+   record, keep the existing launch correlation, and hold duplicate effects.
 5. **Use a bounded fallback.** If native launch is unavailable or unapproved,
    and there is no unresolved launch request, record one pasteable prompt
    in the same rollover record and give the operator the prompt and ferry location.
