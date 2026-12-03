@@ -54,6 +54,30 @@ the operator and configured project rules. Confirm any new gate, tool call,
 or outbound action against those rules. Keep private repository references,
 credentials, and private logs out of public artifacts.
 
+## Session budget
+
+Every status report MUST include exactly one of:
+
+- `Session: CONTINUE`
+- `Session: FRESH REQUIRED`
+
+Fire `Session: FRESH REQUIRED` when ANY of these hold:
+
+- a successive packet just closed and the next packet would start
+- the thread already carried implement + review + publish for the closed packet
+- push/merge approvals were consumed (approvals do not transfer)
+- the coordinator judges context is crowded enough that the next packet
+  would be unsafe
+
+When `FRESH REQUIRED`, do not start the next packet in this thread. Print a
+pasteable resume prompt of the form:
+
+`CoS: <project> Resume from origin/<default> @ <sha>. <done milestones>. Next packet: <name>. …`
+
+Prefer `Session: CONTINUE` only for short reconcile / status / single-packet
+closeout with headroom. Do not wait for the operator to ask whether a fresh
+session is needed.
+
 The source kit's [packet guide](https://github.com/bordenet/chief-of-staff/blob/main/docs/PACKETS.md)
 shows the JSON format and commands.
 <!-- COS:portable:end -->
