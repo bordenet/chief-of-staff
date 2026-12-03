@@ -30,3 +30,7 @@ decision for status reports with unchanged observations. Report
 `Session: CONTINUE` or `Session: FRESH REQUIRED`. On `FRESH REQUIRED`,
 fence outgoing work and follow the fresh coordinator procedure. Use the
 prompt fallback when native creation is unavailable or unapproved.
+For an authorized Codex archive, follow **Verify the source archive**.
+Run the installed readiness and single-attempt reservation checks before
+the native action, then verify the result with exact provider readback. Keep the outgoing session
+fenced while evidence or the native route is unresolved.

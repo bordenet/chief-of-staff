@@ -176,8 +176,8 @@ below. Record that decision even if the later context percentage drops.
    as owner. Project-managed reservations require equivalent independent
    readback of the updated reservation and owner. Between packets, confirm
    the successor through the same readback of the queue coordinator record.
-   Only then may the successor resume approved work and the outgoing
-   coordinator retire. On stale, failed, or ambiguous transfer, both
+   Only then may the successor resume approved work. The outgoing
+   coordinator remains fenced. On stale, failed, or ambiguous transfer, both
    sessions stay fenced. Reconcile the exact current claim or ownership
    record, keep the existing launch correlation, and hold duplicate effects.
 5. **Use a bounded fallback.** If native launch is unavailable or unapproved,
@@ -186,6 +186,40 @@ below. Record that decision even if the later context percentage drops.
    Keep the same fences and successor readback requirements. For example,
    `CoS: <project> -- Resume from <ref> at <sha> using <ferry>.
    Confirm ownership and the checkpoint before <next action>.`
+
+6. **Verify the source archive.** For an authorized Codex rollover, use the
+   same protected intent for archive. Save the created launch, exact
+   successor acknowledgment, transfer receipt, and observed first approved
+   action. At read-only pickup, verify the clean linked checkout at the
+   exact checkpoint. Before archive, corroborate the current native task
+   and host on both sides, the successor's use of that same worktree,
+   protected ownership, and running or completed first-action evidence.
+   Verify the successor independently read the exact ownership receipt
+   after transfer and before starting that action. Keep live readbacks
+   younger than 120 seconds.
+
+   The sole archive caller is the outgoing coordinator or its designated
+   operator on the existing intent. The successor owns the project work.
+   Run `python3 docs/cos/packet.py archive-ready INTENT.json TRANSFER.json READBACK.json FERRY`.
+   A hold leaves the source fenced and open. Save the exact `ARCHIVE READY`
+   output. Use the same protected intent path for every command. Run
+   `python3 docs/cos/packet.py archive-reserve INTENT.json DECISION.json`.
+   Only the one caller that receives `ARCHIVE RESERVED` may submit before
+   `validUntil`. Call Codex `set_thread_archived` with `source: "codex"`,
+   `archived: true`, and explicit `threadId` and `hostId` from the reserved
+   `target.taskId` and `target.hostId`. Hold if either native route is
+   unavailable. Keep the saved intent, decision, and pending receipt.
+
+   Use `list_archived_threads` for the same explicit Codex host. Follow
+   `nextCursor` until you find the exact task ID or exhaust the listing.
+   Missing or incomplete proof stays on hold. Save the positive observation
+   and run `python3 docs/cos/packet.py archive-verify INTENT.json DECISION.json RESULT.json`.
+   Close the intent after `ARCHIVED`. Keep the
+   original attempt for the lifetime of this rollover, including after an
+   interrupted, ambiguous, or definitively failed call. Record a definite
+   failure and hold. Reconcile the exact provider state under the existing
+   intent. Any deliberate recovery requires separate operator authority
+   for the same transfer. This workflow allows one submission per transfer.
 
 The source kit's [packet guide](https://github.com/bordenet/chief-of-staff/blob/main/docs/PACKETS.md)
 shows the JSON format and commands.
