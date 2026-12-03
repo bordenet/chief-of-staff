@@ -8,7 +8,7 @@ tools, permissions, and sessions available to it.
 | --- | --- |
 | `docs/cos/SKILL.md` | How to invoke Chief of Staff and confirm the project |
 | `docs/cos/operating.md` | Workflow and space for the project's queue |
-| `docs/cos/packet.py` | Local Git reservation and acceptance verification |
+| `docs/cos/packet.py` | Local Git reservation, acceptance verification, and archive checks |
 | Optional `.claude/skills/…` and `.agents/skills/…` | Copies of the same skill for discovery |
 | Existing `docs/cos/shorthand.md` | A pointer that preserves links from older installations |
 
@@ -67,6 +67,13 @@ until it independently confirms the new claim names it as owner. An
 unresolved launch stays fenced while the coordinator checks the provider.
 If native creation is unavailable or unapproved, the coordinator provides
 a resume prompt for the operator.
+
+An authorized Codex archive follows the first verified action by the
+successor. `packet.py archive-ready` matches the saved launch, transfer,
+and current observations and produces an expiring decision for the exact
+outgoing task and host. `archive-reserve` admits one native archive attempt.
+The operator supplies a fresh archived-state readback to `archive-verify` before closing the
+rollover. See the [archive record formats](PACKETS.md#rollover-archive-records).
 
 ## How the related tools fit
 

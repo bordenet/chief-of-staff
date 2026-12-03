@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5
+
+- Gate authorized Codex source archive on a verified rollover and the
+  successor's first approved action.
+- Admit a single native archive attempt, verify the exact archived task,
+  and reconcile interrupted calls through fresh native readback.
+
 ## 0.2.4
 
 - Check observed context, repeated reconstruction, and packet boundaries with
