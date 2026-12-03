@@ -49,14 +49,22 @@ coordinator needs access only the operator can provide.
 
 ## Session budget
 
-The portable operating note requires every coordinator status report to
-include `Session: CONTINUE` or `Session: FRESH REQUIRED`. Fresh is
-required after a successive-packet closeout, after the thread already
-carried implement + review + publish, after push/merge approvals were
-consumed, or when context is too crowded for a safe next packet. On
-`FRESH REQUIRED`, the coordinator stops starting the next packet and
-prints a pasteable resume prompt. Prefer `CONTINUE` only for short
-reconcile, status, or single-packet closeout with headroom.
+The coordinator runs the installed `packet.py session-budget` command on
+observed context, reconstruction cycles, and packet or approval boundaries.
+Every coordinator report includes `Session: CONTINUE` or
+`Session: FRESH REQUIRED`. Status reports can reuse the decision while
+the observations stay the same. At 85% measured context, a provider warning,
+unsafe crowding, or two documented reconstruction cycles without progress,
+the coordinator starts the handoff. Routine waits for provider results can
+continue below the pressure triggers.
+
+On `FRESH REQUIRED`, the outgoing coordinator records the checkpoint and
+pauses new effects. It uses the coding tool's authorized native interface
+to start one clean session. When a Git reservation is active,
+`packet.py transfer` atomically hands the same packet to the verified
+successor after its readback. An unresolved launch stays fenced while the
+coordinator checks the provider. If native creation is unavailable or
+unapproved, the coordinator provides a resume prompt for the operator.
 
 ## How the related tools fit
 

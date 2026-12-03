@@ -33,10 +33,16 @@ specific decision or access when it needs your authority.
 ## Session budget in status reports
 
 Every CoS status report includes `Session: CONTINUE` or
-`Session: FRESH REQUIRED`. On `FRESH REQUIRED`, the coordinator stops the
-next packet and prints a pasteable resume prompt such as
-`CoS: <project> Resume from origin/<default> @ <sha>. <done milestones>. Next packet: <name>. …`
-so you can start a fresh session without deciding whether one is needed.
+`Session: FRESH REQUIRED`. On `FRESH REQUIRED`, the coordinator saves a
+short handoff, pauses new actions, and uses authorized native session
+creation when available. The new coordinator verifies the exact
+checkpoint before it takes ownership. If native creation is unavailable
+or unapproved, the outgoing coordinator gives you the saved handoff
+location and a prompt for a fresh session.
+
+The installed `docs/cos/operating.md` lists the observations accepted by
+`packet.py session-budget`. The command reports a decision and reason.
+The coordinator carries out the launch and verifies the provider's result.
 
 ## Update a consumer
 

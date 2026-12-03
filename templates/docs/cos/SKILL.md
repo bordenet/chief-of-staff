@@ -24,7 +24,9 @@ For a worker question or handoff, follow **Route a worker reply** in the
 operating note. Verify the session and send the next in-scope action
 directly to the worker that owns the packet.
 
-Every status report MUST include `Session: CONTINUE` or
-`Session: FRESH REQUIRED`. When `FRESH REQUIRED`, stop starting the next
-packet in-thread and print the pasteable resume prompt from the Session
-budget gate in `operating.md`.
+Run the **Session budget** gate in `operating.md` before starting a packet,
+when its evidence changes, or when a reconstruction cycle ends. Reuse the
+decision for status reports with unchanged observations. Report
+`Session: CONTINUE` or `Session: FRESH REQUIRED`. On `FRESH REQUIRED`,
+fence outgoing work and follow the fresh coordinator procedure. Use the
+prompt fallback when native creation is unavailable or unapproved.
