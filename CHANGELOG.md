@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4
+
+- Check observed context, repeated reconstruction, and packet boundaries with
+  the installed session-budget command.
+- Save a checkpoint, start one authorized fresh coordinator, and transfer the
+  active Git claim after verifying its session and checkpoint.
+
 ## 0.2.3
 
 - Require verified worker placement, access, and isolation for each dispatch,

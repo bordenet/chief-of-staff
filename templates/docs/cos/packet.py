@@ -1,4 +1,4 @@
-"""Reserve a packet in a shared Git checkout and verify its acceptance record."""
+"""Coordinate packet reservations, acceptance, and session rollover."""
 
 import argparse
 import hashlib
@@ -144,6 +144,64 @@ def release(args):
     print(f"Released {args.claim}.")
 
 
+def transfer(args):
+    require(active_oid() == args.claim, "active claim changed or is missing; run status")
+    record = claim_record(args.claim)
+    require(
+        nonempty(args.owner) and record.get("owner") == args.owner,
+        "outgoing owner differs from the active claim",
+    )
+    require(
+        nonempty(args.successor) and args.successor.strip() != args.owner.strip(),
+        "successor must identify a different session",
+    )
+    record.update(owner=args.successor, nonce=uuid4().hex)
+    oid = git("hash-object", "-w", "--stdin", data=json.dumps(record)).stdout.strip()
+    git("update-ref", "--no-deref", ACTIVE_REF, oid, args.claim)
+    print(oid)
+
+
+def session_budget(args):
+    observed = load_json(args.observations.read_bytes())
+    boundaries = {
+        "successive_packet_would_start": "successive-packet",
+        "carried_implement_review_publish": "packet-closeout",
+        "approvals_consumed": "approvals-consumed",
+    }
+    fields = boundaries.keys() | {
+        "context_percent", "context_signal", "stalled_reconstruction_cycles"
+    }
+    require(observed.keys() == fields, "observations must contain exactly the six documented fields")
+    percent = observed["context_percent"]
+    signal = observed["context_signal"]
+    cycles = observed["stalled_reconstruction_cycles"]
+    require(
+        percent is None or type(percent) in (int, float) and 0 <= percent <= 100,
+        "context_percent must be a number from 0 to 100 or null",
+    )
+    require(
+        signal in ("none", "early-warning", "precompact", "crowded"),
+        "invalid context_signal",
+    )
+    require(
+        type(cycles) is int and cycles >= 0,
+        "stalled_reconstruction_cycles must be a nonnegative integer",
+    )
+    for boundary in boundaries:
+        require(type(observed[boundary]) is bool, f"{boundary} must be a Boolean")
+
+    if signal != "none":
+        reason = signal
+    elif percent is not None and percent >= 85:
+        reason = "context-threshold"
+    elif cycles >= 2:
+        reason = "stalled-reconstruction"
+    else:
+        reason = next((reason for key, reason in boundaries.items() if observed[key]), None)
+    decision = "FRESH REQUIRED" if reason else "CONTINUE"
+    print(json.dumps({"decision": decision, "reason": reason or "within-budget"}))
+
+
 def exact_entries(record, key, expected):
     entries = record.get(key)
     require(isinstance(entries, dict), f"evidence {key} must be an object")
@@ -231,6 +289,14 @@ def main():
     unlock = commands.add_parser("release", help="release a specific active claim")
     unlock.add_argument("claim")
     unlock.set_defaults(run=release)
+    handoff = commands.add_parser("transfer", help="transfer an exact active claim to a successor")
+    handoff.add_argument("claim")
+    handoff.add_argument("--owner", required=True, help="observed outgoing session")
+    handoff.add_argument("--successor", required=True, help="verified successor session")
+    handoff.set_defaults(run=transfer)
+    budget = commands.add_parser("session-budget", help="decide from observed session signals")
+    budget.add_argument("observations", type=Path)
+    budget.set_defaults(run=session_budget)
     check = commands.add_parser("verify", help="check a QA record against a sealed packet")
     check.add_argument("packet", type=Path)
     check.add_argument("evidence", type=Path)
