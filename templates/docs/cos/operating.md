@@ -33,12 +33,12 @@ reply that needs action, verify the session and use the first matching row.
 
 | Situation | Coordinator action |
 | --- | --- |
+| The operator explicitly transfers ownership | Preserve the checkpoint and stop the prior worker. Verify it has stopped, reconcile the claim, and verify the successor before handing off. If a separate action needs approval, record the pending decision for the successor and hold the action until approved. |
 | The next action requires the operator's authority | Ask for the specific decision or approval. Keep the claim with the current owner and send the decision back once the session is verified. |
-| The operator explicitly transfers ownership | Preserve the checkpoint, confirm the prior worker has stopped, reconcile the claim, and verify the successor before handing off. |
 | The owning session is reachable and qualified for the in-scope action | Reply directly in the original session with the answer or a scoped next action. Keep the worker as owner. |
 | The owning session is unreachable or unqualified | Look for an approved route that can reach and verify the same session. While blocked, record the failed check, checkpoint, and owner. Ask the operator only for action that requires their access or authority. |
 
-Record delivery evidence from the original session and the expected return.
+Record delivery evidence from the receiving session and the expected return.
 Then verify the worker's readback against the packet and checkpoint. Use the
 same owner for in-scope follow-ups. Stop a worker and reconcile its claim
 before any replacement takes over.

@@ -46,8 +46,18 @@ class WorkerRoutingContractTest(unittest.TestCase):
         transfer = "| The operator explicitly transfers ownership |"
         self.assertIn(transfer, self.portable)
         decision = self.portable.split(transfer, 1)[1].splitlines()[0]
-        self.assertIn("confirm the prior worker has stopped", decision)
+        self.assertIn("stop the prior worker", decision)
+        self.assertIn("Verify it has stopped", decision)
         self.assertIn("verify the successor before handing off", decision)
+
+    def test_transfer_precedes_approval_for_a_separate_action(self):
+        transfer = "| The operator explicitly transfers ownership |"
+        approval = "| The next action requires the operator's authority |"
+        self.assertIn("use the first matching row", self.portable)
+        self.assertLess(self.portable.index(transfer), self.portable.index(approval))
+        decision = self.portable.split(transfer, 1)[1].splitlines()[0]
+        self.assertIn("record the pending decision for the successor", decision)
+        self.assertIn("hold the action until approved", decision)
 
     def test_unknown_placement_or_missing_capability_blocks_action(self):
         self.assertIn("## Verify the worker session", self.portable)
