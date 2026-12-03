@@ -1,0 +1,66 @@
+"""Check the routing rules delivered to an installed coordinator."""
+
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class WorkerRoutingContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.project = Path(temporary.name)
+        subprocess.run(
+            [str(ROOT / "adopt-cos.sh"), "--adopt", "--path", temporary.name, "--harness"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        operating = (cls.project / "docs/cos/operating.md").read_text(encoding="utf-8")
+        cls.portable = operating.split("<!-- COS:portable:start -->", 1)[1].split(
+            "<!-- COS:portable:end -->", 1
+        )[0]
+
+    def test_discovery_copies_route_forwarded_worker_replies(self):
+        for tool in (".agents", ".claude"):
+            with self.subTest(tool=tool):
+                skill = self.project / tool / "skills/chief-of-staff/SKILL.md"
+                text = skill.read_text(encoding="utf-8")
+                self.assertIn("forwarded worker replies", text)
+                self.assertIn("Route a worker reply", text)
+
+    def test_reachable_worker_gets_reply_and_keeps_ownership(self):
+        direct = "| The owning session is reachable and qualified for the in-scope action |"
+        self.assertIn(direct, self.portable)
+        decision = self.portable.split(direct, 1)[1].splitlines()[0]
+        self.assertIn("Reply directly in the original session", decision)
+        self.assertIn("Keep the worker as owner", decision)
+        self.assertIn("Record delivery evidence", self.portable)
+        self.assertIn("verify the worker's readback", self.portable)
+
+    def test_takeover_requires_the_prior_worker_to_stop(self):
+        transfer = "| The operator explicitly transfers ownership |"
+        self.assertIn(transfer, self.portable)
+        decision = self.portable.split(transfer, 1)[1].splitlines()[0]
+        self.assertIn("confirm the prior worker has stopped", decision)
+        self.assertIn("verify the successor before handing off", decision)
+
+    def test_unknown_placement_or_missing_capability_blocks_action(self):
+        self.assertIn("## Verify the worker session", self.portable)
+        placement = self.portable.split("## Verify the worker session", 1)[1].split(
+            "\n## ", 1
+        )[0]
+        self.assertIn("Before every dispatch, resume, action-bearing reply, or handoff", placement)
+        self.assertIn("Claude, Cursor, and Codex workers", placement)
+        self.assertIn("provider records or a verified host readback", placement)
+        self.assertIn("approved data exposure and isolation", placement)
+        self.assertIn("Block the action if placement is unknown", placement)
+        self.assertIn("capabilities are missing", placement)
+
+
+if __name__ == "__main__":
+    unittest.main()

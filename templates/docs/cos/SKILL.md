@@ -2,8 +2,8 @@
 name: chief-of-staff
 description: >-
   Coordinate a coding task when the operator invokes Chief of Staff or starts
-  a request with CoS:. Confirm the project, then use a scoped packet and an
-  independent review to track the work.
+  a request with CoS:. Use for scoped packets, independent reviews, and
+  forwarded worker replies.
 ---
 
 # Chief of Staff
@@ -19,6 +19,10 @@ ask which project to use before acting.
 Read `docs/cos/operating.md` in the confirmed project and follow its
 workflow. As the first status update, say which project and packet you
 bound, or what you need to resolve them.
+
+For a worker question or handoff, follow **Route a worker reply** in the
+operating note. Verify the session and send the next in-scope action
+directly to the worker that owns the packet.
 
 Every status report MUST include `Session: CONTINUE` or
 `Session: FRESH REQUIRED`. When `FRESH REQUIRED`, stop starting the next
