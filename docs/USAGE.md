@@ -23,6 +23,13 @@ Use `CoS: -- <directive>` for the current repo. When you have more than one
 checkout open, use `CoS: <confirmed project name> -- <directive>`. The
 assistant should ask for a directory or project name if the target is unclear.
 
+## Forward a worker reply
+
+Include the packet and originating session when you forward a worker's
+question or handoff. The coordinator checks the worker's placement and
+replies in that session when it can continue within scope. It asks for a
+specific decision or access when it needs your authority.
+
 ## Session budget in status reports
 
 Every CoS status report includes `Session: CONTINUE` or

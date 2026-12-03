@@ -35,6 +35,18 @@ The Git reservation coordinates linked worktrees and other sessions using
 the same Git repository. For separate clones, use a single coordinating
 checkout or a project-managed external reservation.
 
+## Worker placement and replies
+
+The coordinator verifies each worker's actual host or cloud environment
+before assigning or resuming work, replying with a next action, or handing
+off a packet. The next action must fit that session's tools, permissions,
+approved data exposure, and isolation.
+
+When a worker has a question about work it owns, the coordinator answers
+in the original session, records delivery, and checks the worker's return.
+The operator still decides changes to scope or authority and helps when the
+coordinator needs access only the operator can provide.
+
 ## Session budget
 
 The portable operating note requires every coordinator status report to

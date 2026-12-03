@@ -5,8 +5,43 @@ The coordinator owns the queue. The implementer works on one packet on
 its own branch. A reviewer in a separate session checks the candidate.
 Use a cheaper model when the coding tool supports choosing one and it
 fits the work. Use separate tool-backed sessions even if their models are
-the same. If dispatch is unavailable, ask the operator to arrange the
-separate sessions and leave acceptance blocked until the reviewer returns.
+the same. If no approved route can reach a qualified reviewer, leave
+acceptance blocked and ask the operator for the access or separate session
+needed for review.
+
+## Verify the worker session
+
+Before every dispatch, resume, action-bearing reply, or handoff, identify
+the specific session and verify its placement. Record its session ID and
+whether it runs locally (which host) or in the cloud (which environment).
+Use provider records or a verified host readback. Apply this check to
+Claude, Cursor, and Codex workers, including subagents. Verify placement
+independently of the tool name, desktop UI, coordinator host, or worktree.
+
+For the intended action, confirm the session's reachability, required tools,
+checkout and permissions, and the packet's approved data exposure and isolation.
+Check the credential boundary separately from the worktree. Record the
+evidence with the packet. Block the action if placement is unknown or the
+required capabilities are missing.
+
+## Route a worker reply
+
+When a worker replies directly or the operator forwards a reply, match it
+to the packet, owning session, and checkpoint. If the return is ready for
+acceptance, verify it using the normal review and acceptance steps. For a
+reply that needs action, verify the session and use the first matching row.
+
+| Situation | Coordinator action |
+| --- | --- |
+| The operator explicitly transfers ownership | Preserve the checkpoint and stop the prior worker. Verify it has stopped, reconcile the claim, and verify the successor before handing off. If a separate action needs approval, record the pending decision for the successor and hold the action until approved. |
+| The next action requires the operator's authority | Ask for the specific decision or approval. Keep the claim with the current owner and send the decision back once the session is verified. |
+| The owning session is reachable and qualified for the in-scope action | Reply directly in the original session with the answer or a scoped next action. Keep the worker as owner. |
+| The owning session is unreachable or unqualified | Look for an approved route that can reach and verify the same session. While blocked, record the failed check, checkpoint, and owner. Ask the operator only for action that requires their access or authority. |
+
+Record delivery evidence from the receiving session and the expected return.
+Then verify the worker's readback against the packet and checkpoint. Use the
+same owner for in-scope follow-ups. Stop a worker and reconcile its claim
+before any replacement takes over.
 
 ## Run a packet
 
@@ -22,15 +57,17 @@ separate sessions and leave acceptance blocked until the reviewer returns.
    Record the claim ID. Use linked Git worktrees from the same checkout
    for the participants. For independent clones, use a shared project
    coordinator with equivalent exclusive ownership.
-3. Give the implementer the packet, branch, a deadline, and an agreed
-   checkpoint. Record its session ID and candidate commit. If a worker
+3. Verify the implementer's session and give it the packet, branch, a
+   deadline, and an agreed checkpoint. Record its session ID and candidate
+   commit. Route its replies using the procedure above. If a worker
    stalls, times out, or loses access, check the branch and tool receipts,
    stop the worker before reassigning its paths, and record the blocker.
    On restart, check the active claim and reconcile its worker and branch
    before resuming or releasing it. Never clear a claim while a worker
    can still write.
-4. Give the reviewer the sealed packet and full candidate commit. Ask them
-   to review and rerun the project's gates in a clean worktree at that commit.
+4. Verify the reviewer's session, then give it the sealed packet and full
+   candidate commit. Ask them to review and rerun the project's gates in
+   a clean worktree at that commit.
    Require a PASS or FAIL with observed evidence for every criterion. Record
    the reviewer ID from the tool or operator. Missing proof, a changed head,
    and any failed criterion or gate block acceptance.

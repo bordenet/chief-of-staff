@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Require verified worker placement, access, and isolation for each dispatch,
+  resume, action-bearing reply, and handoff.
+- Return in-scope work to the owning session and record delivery and readback.
+
 ## 0.2.2
 
 - Require a standing session-budget gate on every CoS status report:
