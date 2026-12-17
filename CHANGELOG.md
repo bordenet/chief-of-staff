@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.6
+
+- Freeze on costly loops and ask Matt for help (Perplexity.ai / Instinct.ai)
+  instead of burning tokens; own failures as CoS/agent, never "we."
+- Cap interactive auth and session-pin work at attempt budget `0/1`; after
+  signed-in/passkey run pin/assert only; escalate unclear AAM vs Identity
+  Center permission-set blocks rather than CDP thrash.
+
 ## 0.2.5
 
 - Gate authorized Codex source archive on a verified rollover and the

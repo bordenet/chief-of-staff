@@ -71,6 +71,30 @@ class WorkerRoutingContractTest(unittest.TestCase):
         self.assertIn("Block the action if placement is unknown", placement)
         self.assertIn("capabilities are missing", placement)
 
+    def test_costly_loops_freeze_and_ask_matt(self):
+        self.assertIn("## Costly loops", self.portable)
+        costly = self.portable.split("## Costly loops", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Ask Matt for help", costly)
+        self.assertIn("Perplexity.ai", costly)
+        self.assertIn("Instinct.ai", costly)
+        self.assertIn('never "we."', costly)
+        for tool in (".agents", ".claude"):
+            with self.subTest(tool=tool):
+                skill = (self.project / tool / "skills/chief-of-staff/SKILL.md").read_text(
+                    encoding="utf-8"
+                )
+                self.assertIn("Costly loops", skill)
+
+    def test_session_pin_attempt_budget_and_post_signin_pin_only(self):
+        self.assertIn("## Interactive auth and session pin", self.portable)
+        pin = self.portable.split("## Interactive auth and session pin", 1)[1].split(
+            "\n## ", 1
+        )[0]
+        self.assertIn("0/1", pin)
+        self.assertIn("Pin or assert only", pin)
+        self.assertIn("AAM vs Identity Center permission set", pin)
+        self.assertIn("CoS process defect", pin)
+
 
 if __name__ == "__main__":
     unittest.main()
