@@ -3,8 +3,10 @@
 ## 0.2.7
 
 - When asking Matt for Perplexity.ai / Instinct.ai help on a costly loop,
-  deliver one fenced markdown code block (context, exact blocker,
-  questions, constraints) — never vague lip service.
+  deliver one fenced markdown code block written for **external** models
+  (no private repos, no AWS account access): generalize, critical thinking,
+  public-docs procedures, exact blocker, questions, constraints — never
+  private paths, thrash dumps, or vague lip service.
 
 ## 0.2.6
 

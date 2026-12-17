@@ -33,10 +33,13 @@ Perplexity.ai and Instinct.ai. Do not burn tokens retrying. Own the
 failure as CoS/agent; never "we."
 
 When asking Matt for that help, deliver **one** fenced markdown code block
-that is the paste-ready consult request. The block must include: context
-(what we were trying to achieve), the exact blocker (observed failure),
-specific questions, and constraints (what not to try / stop conditions).
-Vague "need help" / lip service without that block is a CoS process defect.
+written for **external** models (Perplexity.ai / Instinct.ai) that have
+**no private repos and no AWS account access**. Generalize the problem;
+ask for critical thinking and public-docs procedures. Include: generalized
+context, the exact blocker (observed failure, redacted), specific
+questions, and constraints. **Do not** paste private repo paths, internal
+automation thrash logs, or vague "need help" lip service — that is a CoS
+process defect.
 
 ## Interactive auth and session pin
 

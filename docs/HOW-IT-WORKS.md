@@ -52,7 +52,9 @@ coordinator needs access only the operator can provide.
 On a costly retry loop or operator "loop / WTF / stop" language, the
 coordinator freezes and asks Matt for help (Perplexity.ai / Instinct.ai)
 instead of burning tokens. That ask is **one** fenced markdown code block
-with context, exact blocker, questions, and constraints — never vague lip
+written for **external** models (no private repos, no AWS account access):
+generalize, critical thinking, public-docs procedures, exact blocker,
+questions, constraints — never private paths, thrash dumps, or vague lip
 service. Interactive login and session-pin work use an attempt budget of
 `0/1`. After Matt signals signed-in or passkey, the coordinator runs
 pin/assert only — no CDP thrash. Unclear AAM vs Identity Center

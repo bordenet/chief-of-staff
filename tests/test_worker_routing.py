@@ -79,6 +79,9 @@ class WorkerRoutingContractTest(unittest.TestCase):
         self.assertIn("Instinct.ai", costly)
         self.assertIn('never "we."', costly)
         self.assertIn("fenced markdown code block", costly)
+        self.assertIn("external", costly)
+        self.assertIn("no private repos", costly)
+        self.assertIn("public-docs procedures", costly)
         self.assertIn("exact blocker", costly)
         self.assertIn("constraints", costly)
         for tool in (".agents", ".claude"):
