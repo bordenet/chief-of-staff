@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.7
+
+- When asking Matt for Perplexity.ai / Instinct.ai help on a costly loop,
+  deliver one fenced markdown code block (context, exact blocker,
+  questions, constraints) — never vague lip service.
+
 ## 0.2.6
 
 - Freeze on costly loops and ask Matt for help (Perplexity.ai / Instinct.ai)

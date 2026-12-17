@@ -32,6 +32,12 @@ automation and dispatches. Ask Matt for help so he can consult
 Perplexity.ai and Instinct.ai. Do not burn tokens retrying. Own the
 failure as CoS/agent; never "we."
 
+When asking Matt for that help, deliver **one** fenced markdown code block
+that is the paste-ready consult request. The block must include: context
+(what we were trying to achieve), the exact blocker (observed failure),
+specific questions, and constraints (what not to try / stop conditions).
+Vague "need help" / lip service without that block is a CoS process defect.
+
 ## Interactive auth and session pin
 
 For interactive login or session-pin work (AWS, Identity Center, AAM,

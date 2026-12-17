@@ -78,6 +78,9 @@ class WorkerRoutingContractTest(unittest.TestCase):
         self.assertIn("Perplexity.ai", costly)
         self.assertIn("Instinct.ai", costly)
         self.assertIn('never "we."', costly)
+        self.assertIn("fenced markdown code block", costly)
+        self.assertIn("exact blocker", costly)
+        self.assertIn("constraints", costly)
         for tool in (".agents", ".claude"):
             with self.subTest(tool=tool):
                 skill = (self.project / tool / "skills/chief-of-staff/SKILL.md").read_text(
