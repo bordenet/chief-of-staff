@@ -24,6 +24,30 @@ Check the credential boundary separately from the worktree. Record the
 evidence with the packet. Block the action if placement is unknown or the
 required capabilities are missing.
 
+## Costly loops
+
+When stuck in a costly loop — repeated fails, thrash, unclear root cause,
+or Matt uses "loop" / "WTF" / "stop" language — **STOP**. Freeze outgoing
+automation and dispatches. Ask Matt for help so he can consult
+Perplexity.ai and Instinct.ai. Do not burn tokens retrying. Own the
+failure as CoS/agent; never "we."
+
+## Interactive auth and session pin
+
+For interactive login or session-pin work (AWS, Identity Center, AAM,
+browser sign-in, or a project pin/assert script):
+
+| Trigger | Action |
+| --- | --- |
+| Attempt budget | Track `0/1`. On first fail, freeze. No second login, Chrome, CDP, or `aws login` until Matt says go. |
+| Matt says signed in / passkey / done | Pin or assert only. Do not re-drive browser automation unless credentials are proven absent. |
+| Unclear auth path (AAM vs Identity Center permission set, authorize 400, conflicting portals) | Ask Matt for help. Do not thrash CDP or rewrite authorize URLs. |
+| Duplicate identical fail | Stop the worker. Do not re-relay or re-dispatch. |
+| Operator anger / "loop" / "stop" / "WTF" | Immediate freeze and written plan. Not "try harder." |
+
+A second attempt without Matt's explicit go-ahead after a fail is a
+CoS process defect, not a worker defect.
+
 ## Route a worker reply
 
 When a worker replies directly or the operator forwards a reply, match it

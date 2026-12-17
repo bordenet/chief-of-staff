@@ -47,6 +47,15 @@ in the original session, records delivery, and checks the worker's return.
 The operator still decides changes to scope or authority and helps when the
 coordinator needs access only the operator can provide.
 
+## Costly loops and auth pin
+
+On a costly retry loop or operator "loop / WTF / stop" language, the
+coordinator freezes and asks Matt for help (Perplexity.ai / Instinct.ai)
+instead of burning tokens. Interactive login and session-pin work use an
+attempt budget of `0/1`. After Matt signals signed-in or passkey, the
+coordinator runs pin/assert only — no CDP thrash. Unclear AAM vs Identity
+Center permission-set blocks escalate to Matt, not more browser drives.
+
 ## Session budget
 
 The coordinator runs the installed `packet.py session-budget` command on

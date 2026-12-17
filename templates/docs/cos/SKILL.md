@@ -17,7 +17,8 @@ and the directive is clearly addressed to it. If the target is unclear,
 ask which project to use before acting.
 
 Read `docs/cos/operating.md` in the confirmed project and follow its
-workflow. As the first status update, say which project and packet you
+workflow, including **Costly loops** and **Interactive auth and session
+pin**. As the first status update, say which project and packet you
 bound, or what you need to resolve them.
 
 For a worker question or handoff, follow **Route a worker reply** in the
